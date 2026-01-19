@@ -2,18 +2,21 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Tests from "@/components/Tests";
+import Tests from "@/components/Companies";
 import Questions from "@/components/Questions";
-
+import { useAppData } from "@/context/AppContext";
+import { LogOut } from "lucide-react";
 const TABS = {
-  TESTS: "TESTS",
-  QUESTIONS: "QUESTIONS",
+  COMPANIES: "COMPANIES",
+  QUESTIONS: "QUESTION BANK",
 } as const;
 
 const HomePage = () => {
   const [active, setActive] = useState<(typeof TABS)[keyof typeof TABS]>(
-    TABS.TESTS
+    TABS.COMPANIES
   );
+
+  const { logoutUser } = useAppData();
 
   return (
     <main className="min-h-screen bg-black text-white">
@@ -49,6 +52,15 @@ const HomePage = () => {
                   </button>
                 );
               })}
+
+              {/* Logout Button */}
+              <button
+                onClick={logoutUser}
+                className="cursor-pointer ml-2 rounded-full px-4 py-2 bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all"
+              >
+                <LogOut className="inline-block w-4 h-4 mr-2" />
+                LOGOUT
+              </button>
             </nav>
           </div>
         </div>
@@ -57,7 +69,7 @@ const HomePage = () => {
       <section className="mx-auto mt-10 max-w-7xl px-6">
         <h1 className="mb-6 text-4xl font-bold">Admin Panel</h1>
 
-        {active === TABS.TESTS && <Tests />}
+        {active === TABS.COMPANIES && <Tests />}
         {active === TABS.QUESTIONS && <Questions />}
       </section>
     </main>
