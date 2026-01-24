@@ -72,6 +72,7 @@ const HomePage = () => {
         {active === TABS.COMPANIES && <Tests />}
         {active === TABS.QUESTIONS && <Questions />}
       </section>
+      
     </main>
   );
 };

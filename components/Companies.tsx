@@ -88,52 +88,21 @@ const CompanyPage: React.FC = () => {
   if (loading || !companies) return <Loading />;
   if (error) return <p className="text-red-400">{error}</p>;
   if (companies.length === 0)
-    return <p className="text-blue-200">No companies available</p>;
-
-  return (
-    <div className="space-y-6">
-      {/* Header */}
+    return (
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-semibold text-blue-100 tracking-wide">
-          Companies
-        </h2>
-
-        <button
-          onClick={() => setShowCreateModal(true)}
-          disabled={creating}
-          className="cursor-pointer flex items-center gap-2 px-4 py-2 rounded-full
-            bg-cyan-500/10 text-cyan-300
-            border border-cyan-400/20
-            hover:bg-cyan-500/20 hover:border-cyan-400/40
-            transition-all disabled:opacity-50">
-          <Plus size={16} />
-          Add Company
-        </button>
-      </div>
-
-      {/* Company List */}
-      <div className="flex flex-wrap gap-4">
-        {companies.map((company) => (
-          <button
-            key={company._id}
-            onClick={() => router.push(`/company/${company.name}`)}
-            className="cursor-pointer
-              px-5 py-2.5 rounded-xl
-              bg-gradient-to-r from-blue-600/20 to-cyan-500/10
-              border border-blue-500/20
-              text-blue-100
-              backdrop-blur-md
-              hover:from-blue-600/40 hover:to-cyan-500/20
-              hover:border-blue-400/40
-              hover:shadow-[0_0_20px_rgba(59,130,246,0.35)]
-              transition-all duration-200"
-          >
-            {company.name}
-          </button>
-        ))}
-      </div>
-
-      {showCreateModal && (
+    <p className="text-blue-200">No companies available</p>
+    <button
+      onClick={() => setShowCreateModal(true)}
+      disabled={creating}
+      className="cursor-pointer flex items-center gap-2 px-4 py-2 rounded-full
+        bg-cyan-500/10 text-cyan-300
+        border border-cyan-400/20
+        hover:bg-cyan-500/20 hover:border-cyan-400/40
+        transition-all disabled:opacity-50">
+      <Plus size={16} />
+      Add Company
+    </button>
+    {showCreateModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
           onClick={() => setShowCreateModal(false)}
@@ -183,7 +152,42 @@ const CompanyPage: React.FC = () => {
           </div>
         </div>
       )}
+  </div>
+    
+  
+  );
 
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-semibold text-blue-100 tracking-wide">
+          Companies
+        </h2>
+
+      </div>
+
+      {/* Company List */}
+      <div className="flex flex-wrap gap-4">
+        {companies.map((company) => (
+          <button
+            key={company._id}
+            onClick={() => router.push(`/company/${company.name}`)}
+            className="cursor-pointer
+              px-5 py-2.5 rounded-xl
+              bg-gradient-to-r from-blue-600/20 to-cyan-500/10
+              border border-blue-500/20
+              text-blue-100
+              backdrop-blur-md
+              hover:from-blue-600/40 hover:to-cyan-500/20
+              hover:border-blue-400/40
+              hover:shadow-[0_0_20px_rgba(59,130,246,0.35)]
+              transition-all duration-200"
+          >
+            {company.name}
+          </button>
+        ))}
+      </div>
     </div>
   );
 };

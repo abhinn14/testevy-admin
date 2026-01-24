@@ -11,9 +11,7 @@ import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import toast, { Toaster } from "react-hot-toast";
 
-/* =======================
-   Types
-======================= */
+
 
 export interface BaseDocument {
   _id: string;
@@ -25,8 +23,9 @@ export interface Company extends BaseDocument {
   name: string;
 }
 
-export type QuestionType = "MCQ" | "CODING" | "ESSAY";
+export type QuestionType = "MCQ" | "CODING";
 export type Difficulty = "EASY" | "MEDIUM" | "HARD";
+export type ProgrammingLanguage = "cpp" | "java" | "python" | "javascript" | "c";
 
 export interface Question extends BaseDocument {
   title: string;
@@ -39,15 +38,18 @@ export interface QuestionFull extends Question {
   content: {
     question: string;
     options?: string[];
-    codeTemplate?: string;
+    codeTemplates?: {
+      language: ProgrammingLanguage;
+      template: string;
+    }[];
     testCases?: {
       input: string;
       output: string;
+      isHidden?: boolean;
     }[];
   };
   correctAnswer?: {
     optionIndex?: number;
-    explanation?: string;
   };
 }
 

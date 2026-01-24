@@ -24,23 +24,21 @@ const Questions: React.FC = () => {
 
   const [form, setForm] = useState({
     title: "",
-    type: "MCQ" as "MCQ" | "CODING" | "ESSAY",
+    type: "MCQ" as "MCQ" | "CODING",
     difficulty: "" as "" | "EASY" | "MEDIUM" | "HARD",
     question: "",
 
     // MCQ
     options: ["", ""],
     correctOption: 0,
-    explanation: "",
 
     // CODING
-    codeTemplate: "",
-    testCases: [{ input: "", output: "" }],
+    codeTemplates: [{ language: "python" as const, template: "" }],
+    testCases: [{ input: "", output: "", isHidden: false }],
 
     // COMMON
     tags: "",
   });
-
 
 
   useEffect(() => {
@@ -100,12 +98,11 @@ const Questions: React.FC = () => {
       payload.content.options = form.options;
       payload.correctAnswer = {
         optionIndex: form.correctOption,
-        explanation: form.explanation || undefined,
       };
     }
 
     if (form.type === "CODING") {
-      payload.content.codeTemplate = form.codeTemplate || undefined;
+      payload.content.codeTemplates = form.codeTemplates.filter(ct => ct.template.trim());
       payload.content.testCases = form.testCases;
     }
 
@@ -322,17 +319,32 @@ const Questions: React.FC = () => {
                       >
                         <div>Input: {tc.input}</div>
                         <div>Output: {tc.output}</div>
+                        {tc.isHidden && (
+                          <div className="mt-1 inline-block rounded bg-yellow-500/20 px-2 py-1 text-xs text-yellow-200">
+                            Hidden
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
                 )}
 
-              {selectedQuestion.correctAnswer?.explanation && (
-                <div className="mt-4 rounded-lg bg-blue-500/10 p-4 text-blue-200">
-                  <strong>Explanation:</strong>{" "}
-                  {selectedQuestion.correctAnswer.explanation}
-                </div>
-              )}
+              {selectedQuestion.type === "CODING" &&
+                selectedQuestion.content.codeTemplates && (
+                  <div className="mt-4 space-y-3">
+                    <h4 className="font-semibold text-blue-100">Code Templates</h4>
+                    {selectedQuestion.content.codeTemplates.map((ct, i) => (
+                      <div key={i} className="rounded-lg bg-black/40 p-3 text-sm text-blue-200 space-y-2">
+                        <div className="text-xs uppercase tracking-wide text-blue-300/80">
+                          {ct.language}
+                        </div>
+                        <pre className="whitespace-pre-wrap break-words text-blue-100 bg-black/30 p-2 rounded border border-white/10">
+{ct.template}
+                        </pre>
+                      </div>
+                    ))}
+                  </div>
+                )}
             </>
           )}
         </div>
@@ -370,7 +382,6 @@ const Questions: React.FC = () => {
               >
                 <option value="MCQ">MCQ</option>
                 <option value="CODING">CODING</option>
-                <option value="ESSAY">ESSAY</option>
               </select>
 
               <select
@@ -468,66 +479,122 @@ const Questions: React.FC = () => {
                   ))}
                 </select>
 
-                <textarea
-                  className="w-full bg-black/40 border border-white/10 p-2 rounded"
-                  placeholder="Explanation (optional)"
-                  value={form.explanation}
-                  onChange={e =>
-                    setForm({ ...form, explanation: e.target.value })
-                  }
-                />
               </div>
             )}
 
             {/* CODING */}
             {form.type === "CODING" && (
               <div className="mt-4 space-y-2">
-                <textarea
-                  className="w-full bg-black/40 border border-white/10 p-2 rounded"
-                  placeholder="Code template (optional)"
-                  value={form.codeTemplate}
-                  onChange={e =>
-                    setForm({ ...form, codeTemplate: e.target.value })
+                {form.codeTemplates.map((ct, i) => (
+                  <div key={i} className="space-y-2 rounded border border-white/10 p-2 bg-black/30">
+                    <div className="flex gap-2">
+                      <select
+                        className="w-1/3 bg-black/40 border border-white/10 p-2 rounded"
+                        value={ct.language}
+                        onChange={e => {
+                          const cts = [...form.codeTemplates];
+                          cts[i].language = e.target.value as any;
+                          setForm({ ...form, codeTemplates: cts });
+                        }}
+                      >
+                        <option value="cpp">C++</option>
+                        <option value="java">Java</option>
+                        <option value="python">Python</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="c">C</option>
+                      </select>
+                      {form.codeTemplates.length > 1 && (
+                        <button
+                          onClick={() =>
+                            setForm({
+                              ...form,
+                              codeTemplates: form.codeTemplates.filter((_, idx) => idx !== i),
+                            })
+                          }
+                          className="text-red-400"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                    <textarea
+                      className="w-full bg-black/40 border border-white/10 p-2 rounded"
+                      placeholder="Code template"
+                      value={ct.template}
+                      onChange={e => {
+                        const cts = [...form.codeTemplates];
+                        cts[i].template = e.target.value;
+                        setForm({ ...form, codeTemplates: cts });
+                      }}
+                    />
+                  </div>
+                ))}
+
+                <button
+                  onClick={() =>
+                    setForm({
+                      ...form,
+                      codeTemplates: [...form.codeTemplates, { language: "python", template: "" }],
+                    })
                   }
-                />
+                  className="text-blue-300 text-sm"
+                >
+                  + Add code template
+                </button>
 
                 {form.testCases.map((tc, i) => (
-                  <div key={i} className="flex gap-2">
-                    <input
-                      className="w-1/2 bg-black/40 border border-white/10 p-2 rounded"
-                      placeholder="Input"
-                      value={tc.input}
-                      onChange={e => {
-                        const tcs = [...form.testCases];
-                        tcs[i].input = e.target.value;
-                        setForm({ ...form, testCases: tcs });
-                      }}
-                    />
-                    <input
-                      className="w-1/2 bg-black/40 border border-white/10 p-2 rounded"
-                      placeholder="Output"
-                      value={tc.output}
-                      onChange={e => {
-                        const tcs = [...form.testCases];
-                        tcs[i].output = e.target.value;
-                        setForm({ ...form, testCases: tcs });
-                      }}
-                    />
-                    {form.testCases.length > 1 && (
-                      <button
-                        onClick={() =>
-                          setForm({
-                            ...form,
-                            testCases: form.testCases.filter(
-                              (_, idx) => idx !== i
-                            ),
-                          })
-                        }
-                        className="text-red-400"
-                      >
-                        ✕
-                      </button>
-                    )}
+                  <div key={i} className="space-y-2 rounded border border-white/10 p-2 bg-black/30">
+                    <div className="flex gap-2">
+                      <input
+                        className="w-1/2 bg-black/40 border border-white/10 p-2 rounded"
+                        placeholder="Input"
+                        value={tc.input}
+                        onChange={e => {
+                          const tcs = [...form.testCases];
+                          tcs[i].input = e.target.value;
+                          setForm({ ...form, testCases: tcs });
+                        }}
+                      />
+                      <input
+                        className="w-1/2 bg-black/40 border border-white/10 p-2 rounded"
+                        placeholder="Output"
+                        value={tc.output}
+                        onChange={e => {
+                          const tcs = [...form.testCases];
+                          tcs[i].output = e.target.value;
+                          setForm({ ...form, testCases: tcs });
+                        }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <label className="flex items-center gap-2 text-sm text-blue-200">
+                        <input
+                          type="checkbox"
+                          checked={tc.isHidden}
+                          onChange={e => {
+                            const tcs = [...form.testCases];
+                            tcs[i].isHidden = e.target.checked;
+                            setForm({ ...form, testCases: tcs });
+                          }}
+                        />
+                        Hidden test case
+                      </label>
+                      {form.testCases.length > 1 && (
+                        <button
+                          onClick={() =>
+                            setForm({
+                              ...form,
+                              testCases: form.testCases.filter(
+                                (_, idx) => idx !== i
+                              ),
+                            })
+                          }
+                          className="text-red-400"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))}
 
@@ -537,7 +604,7 @@ const Questions: React.FC = () => {
                       ...form,
                       testCases: [
                         ...form.testCases,
-                        { input: "", output: "" },
+                        { input: "", output: "", isHidden: false },
                       ],
                     })
                   }
